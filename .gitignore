@@ -1,2 +1,9 @@
-node_modules\n.next\n.env\n.DS_Store\n*.log
 node_modules
+.next/
+.env*
+.DS_Store
+*.log
+test-export.zip
+PEAK-*-Preview.jpg
+shop-images/
+release-evidence/

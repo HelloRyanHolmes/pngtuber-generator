@@ -1,176 +1,36 @@
-"use client";
-import { useState, useEffect } from "react";
-
-const Button = ({ children, ...props }) => (
-  <button className="px-3 py-1 bg-black text-white rounded hover:opacity-80 text-sm" {...props}>{children}</button>
-);
-
-const layers = [
-  { name: "Head", options: [
-    "/layers/Head/IMG_4051.PNG", "/layers/Head/IMG_4052.PNG", "/layers/Head/IMG_4053.PNG",
-    "/layers/Head/IMG_4054.PNG", "/layers/Head/IMG_4055.PNG", "/layers/Head/IMG_4056.PNG",
-    "/layers/Head/IMG_4057.PNG", "/layers/Head/IMG_4058.PNG", "/layers/Head/IMG_4059.PNG"
-  ]},
-  { name: "Eyes", options: [
-    "/layers/Eyes/Untitled_Artwork14.png", "/layers/Eyes/Untitled_Artwork15.png", "/layers/Eyes/Untitled_Artwork16.png",
-    "/layers/Eyes/Untitled_Artwork17.png", "/layers/Eyes/Untitled_Artwork18.png", "/layers/Eyes/Untitled_Artwork19.png",
-    "/layers/Eyes/Untitled_Artwork20.png", "/layers/Eyes/Untitled_Artwork21.png", "/layers/Eyes/Untitled_Artwork22.png",
-    "/layers/Eyes/Untitled_Artwork23.png", "/layers/Eyes/Untitled_Artwork24.png", "/layers/Eyes/Untitled_Artwork25.png",
-    "/layers/Eyes/Untitled_Artwork26.png", "/layers/Eyes/Untitled_Artwork27.png"
-  ]},
-  { name: "MouthOpen", options: ["/layers/MouthOpen/MouthOpen.png"] },
-  { name: "MouthClosed", options: [
-    "/layers/MouthClosed/Untitled_Artwork28.png", "/layers/MouthClosed/Untitled_Artwork29.png", "/layers/MouthClosed/Untitled_Artwork30.png",
-    "/layers/MouthClosed/Untitled_Artwork31.png", "/layers/MouthClosed/Untitled_Artwork32.png", "/layers/MouthClosed/Untitled_Artwork33.png",
-    "/layers/MouthClosed/Untitled_Artwork34.png", "/layers/MouthClosed/Untitled_Artwork35.png", "/layers/MouthClosed/Untitled_Artwork36.png",
-    "/layers/MouthClosed/Untitled_Artwork37.png", "/layers/MouthClosed/Untitled_Artwork38.png", "/layers/MouthClosed/Untitled_Artwork39.png",
-    "/layers/MouthClosed/Untitled_Artwork40.png", "/layers/MouthClosed/Untitled_Artwork41.png", "/layers/MouthClosed/Untitled_Artwork42.png",
-    "/layers/MouthClosed/Untitled_Artwork43.png"
-  ]},
-  { name: "Face", options: [
-    "/layers/Face/Untitled_Artwork1.png", "/layers/Face/Untitled_Artwork2.png", "/layers/Face/Untitled_Artwork3.png",
-    "/layers/Face/Untitled_Artwork4.png", "/layers/Face/Untitled_Artwork5.png", "/layers/Face/Untitled_Artwork6.png",
-    "/layers/Face/Untitled_Artwork7.png", "/layers/Face/Untitled_Artwork8.png", "/layers/Face/Untitled_Artwork9.png",
-    "/layers/Face/Untitled_Artwork10.png", "/layers/Face/Untitled_Artwork11.png", "/layers/Face/Untitled_Artwork12.png",
-    "/layers/Face/Untitled_Artwork13.png"
-  ]}
+/* eslint-disable @next/next/no-img-element */
+'use client';
+import {useEffect,useState} from 'react';
+import {makeZip} from './zip.mjs';
+const range=(a,b,folder,prefix='Untitled_Artwork',ext='png')=>Array.from({length:b-a+1},(_,i)=>`/layers/${folder}/${prefix}${i+a}.${ext}`);
+const groups=[
+ {key:'head',title:'Color',hint:'Pick your trail colors.',options:range(4051,4059,'Head','IMG_','PNG')},
+ {key:'eyes',title:'Eyes',hint:'A little attitude goes a long way.',options:range(14,27,'Eyes')},
+ {key:'mouth',title:'Mouth',hint:'Your resting expression. Talking has its own open mouth.',options:range(28,43,'MouthClosed')},
+ {key:'face',title:'Details',hint:'The finishing touch. Or keep it simple.',options:range(1,13,'Face')}
 ];
-
-export default function Page() {
-  const [selectedLayerIndex, setSelectedLayerIndex] = useState(0);
-  const [selectedImages, setSelectedImages] = useState(layers.map(() => null));
-  const [canvasUrl, setCanvasUrl] = useState(null);
-
-  const handleSelect = (layerIndex, imageUrl) => {
-    const updated = [...selectedImages];
-    updated[layerIndex] = imageUrl;
-
-    const layerName = layers[layerIndex].name;
-    const mouthOpenIndex = layers.findIndex(l => l.name === "MouthOpen");
-    const mouthClosedIndex = layers.findIndex(l => l.name === "MouthClosed");
-
-    if (layerName === "MouthOpen") {
-      updated[mouthClosedIndex] = null;
-    } else if (layerName === "MouthClosed") {
-      updated[mouthOpenIndex] = null;
-    }
-
-    setSelectedImages(updated);
-};
-
-  const renderImage = () => {
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const width = 512;
-    const height = 512;
-    canvas.width = width;
-    canvas.height = height;
-
-    Promise.all(
-      selectedImages.map((src, i) => {
-        return new Promise(resolve => {
-          if (!src) return resolve(null);
-          const img = new Image();
-          if (!img) return resolve(null);
-          img.crossOrigin = "anonymous";
-          img.src = src;
-          img.onload = () => resolve(img);
-        });
-      })
-    ).then(images => {
-      images.forEach(img => {
-        if (img) ctx.drawImage(img, 0, 0, width, height);
-      });
-      setCanvasUrl(canvas.toDataURL("image/png"));
-    });
-  };
-
-  useEffect(() => {
-    renderImage();
-  }, [selectedImages]);
-
-  return (
-    <>
-    <div className="w-full text-center py-4 bg-white border-b">
-      <h1 className="text-2xl font-bold">Peak PNGtuber Generator</h1>
-      <p className="text-sm text-gray-600">by <a href="https://x.com/HelloRyanHolmes" target="_blank" className="text-blue-500 hover:underline">HelloRyanHolmes</a></p>
-    </div>
-    <div className="flex w-full h-screen bg-gray-100 overflow-hidden">
-      <div className="flex flex-row w-full">
-        <div className="w-1/2 p-6 flex flex-col gap-4 overflow-y-auto">
-          <div className="space-y-4">
-            <div className="space-y-2">
-              {layers.map((layer, index) => (
-                <button
-                  key={layer.name}
-                  onClick={() => setSelectedLayerIndex(index)}
-                  className={`w-full text-left border rounded py-1 px-2 text-sm ${selectedLayerIndex === index ? "bg-black text-white" : "bg-white text-black"}`}
-                >
-                  {layer.name}
-                </button>
-              ))}
-            </div>
-            <div className="flex gap-2">
-              <Button onClick={() => {
-                setSelectedImages(layers.map(() => null));
-                setCanvasUrl(null);
-              }}>Clear</Button>
-              <Button onClick={() => {
-                const updated = [...selectedImages];
-                const layerNamesToRandomize = ["Head", "Eyes", "MouthOpen", "MouthClosed", "Face"];
-                layerNamesToRandomize.forEach(name => {
-                  const index = layers.findIndex(l => l.name === name);
-                  if (index !== -1) {
-                    const options = layers[index].options;
-                    updated[index] = options[Math.floor(Math.random() * options.length)];
-                  }
-                });
-                const mouthOpenIndex = layers.findIndex(l => l.name === "MouthOpen");
-                const mouthClosedIndex = layers.findIndex(l => l.name === "MouthClosed");
-                if (updated[mouthOpenIndex] && updated[mouthClosedIndex]) {
-                  if (Math.random() > 0.5) {
-                    updated[mouthClosedIndex] = null;
-                  } else {
-                    updated[mouthOpenIndex] = null;
-                  }
-                }
-                setSelectedImages(updated);
-              }}>Randomize</Button>
-              <a href={canvasUrl} download="Peak.png">
-                <Button>Download</Button>
-              </a>
-            </div>
-          </div>
-          <div className="relative w-[256px] h-[256px] border-4 border-black rounded bg-gray-50">
-            {canvasUrl && (
-              <img
-                src={canvasUrl}
-                className="absolute top-0 left-0 w-full h-full object-contain"
-                alt="Live Preview"
-              />
-            )}
-          </div>
-        </div>
-        <div className="w-1/2 p-6 overflow-y-auto flex flex-wrap gap-4">
-  {layers[selectedLayerIndex].options.map((opt, i) => (
-    <div
-      key={`layer-${selectedLayerIndex}-opt-${i}`}
-      className="w-16 h-16 flex items-center justify-center border border-gray-400 rounded overflow-hidden cursor-pointer bg-white hover:opacity-80"
-      onClick={() => handleSelect(selectedLayerIndex, opt)}
-    >
-      <img
-        src={opt}
-        style={{ width: "150px", height: "150px", objectFit: "contain" }}
-        className={selectedImages[selectedLayerIndex] === opt ? "border border-blue-500" : ""}
-        alt={`Option ${i}`}
-      />
-    </div>
-  ))}
-</div>
-        </div>
-      </div>
-
-  </>
-  );
+const initial={head:groups[0].options[0],eyes:groups[1].options[0],mouth:groups[2].options[0],face:null},cache=new Map();
+function load(src){if(!cache.has(src))cache.set(src,new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>{cache.delete(src);reject(new Error('An image could not load. Please try again.'));};img.src=src;}));return cache.get(src);}
+async function compose(avatar,talking){const images=await Promise.all([avatar.head,avatar.eyes,talking?'/layers/MouthOpen/MouthOpen.png':avatar.mouth,avatar.face].filter(Boolean).map(load));const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d');images.forEach(img=>ctx.drawImage(img,0,0,512,512));return canvas.toDataURL('image/png');}
+const setup='YOUR PEAK PNGTUBER\n\n1. Extract this ZIP.\n2. Open Veadotube mini.\n3. Set peak-idle.png as your closed-mouth image.\n4. Set peak-talking.png as your open-mouth image.\n5. Choose your microphone and adjust sensitivity.\n\nBoth PNGs are 512 x 512 with transparent backgrounds.\nThe builder background is not included in your images.\n\nMade with the PEAK PNGtuber Generator by HelloRyanHolmes.\n';
+export default function Page(){
+ const[avatar,setAvatar]=useState(initial),[history,setHistory]=useState([]),[tab,setTab]=useState(0),[frames,setFrames]=useState(null),[mode,setMode]=useState('idle'),[pulse,setPulse]=useState(false),[busy,setBusy]=useState(true),[error,setError]=useState(''),[status,setStatus]=useState(''),[background,setBackground]=useState('camp');
+ useEffect(()=>{let active=true;Promise.all([compose(avatar,false),compose(avatar,true)]).then(([idle,talking])=>{if(active){setFrames({idle,talking});setBusy(false);}}).catch(e=>{if(active){setError(e.message);setBusy(false);}});return()=>{active=false;};},[avatar]);
+ useEffect(()=>{if(mode!=='auto')return;const t=setInterval(()=>setPulse(v=>!v),480);return()=>clearInterval(t);},[mode]);
+ function change(next){setHistory(old=>[...old.slice(-29),avatar]);setAvatar(next);setBusy(true);setError('');setStatus('');}
+ function undo(){if(!history.length)return;setAvatar(history.at(-1));setHistory(history.slice(0,-1));setBusy(true);setError('');setStatus('');}
+ function randomize(){const next={};for(const g of groups)next[g.key]=g.options[Math.floor(Math.random()*g.options.length)];change(next);}
+ function download(){if(!frames||busy||error)return;try{const bytes=url=>Uint8Array.from(atob(url.split(',')[1]),c=>c.charCodeAt(0));const zip=makeZip([['peak-idle.png',bytes(frames.idle)],['peak-talking.png',bytes(frames.talking)],['START HERE.txt',new TextEncoder().encode(setup)]]);const url=URL.createObjectURL(zip),a=document.createElement('a');a.href=url;a.download='My-PEAK-PNGtuber.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);setStatus('Your download is ready. Extract the ZIP, then open START HERE.txt.');}catch{setError('Could not create the download. Please try again.');}}
+ const group=groups[tab],talking=mode==='talking'||(mode==='auto'&&pulse);
+ return <main>
+ <header className="masthead"><a className="brand" href="https://ko-fi.com/helloryanholmes"><span className="brand-mark" aria-hidden="true">△</span> HELLO RYAN HOLMES<span className="brand-label">STREAM TOYS</span></a><span className="trail-tag">MADE FOR YOUR NEXT ADVENTURE</span></header>
+ <section className="intro"><div><p className="eyebrow">THE CHARACTER CREATOR</p><h1>A little <em>PEAK.</em><br/>A lot of personality.</h1><p>Make your climber. Find your expression. Take them on stream.</p></div><div className="patch" aria-hidden="true">YOUR NEXT<br/><strong>TRAIL BUDDY</strong><span>EST. AT BASECAMP</span></div></section>
+ <div className="workbench"><section className="preview-card" aria-label="Character preview"><div className="card-top"><span><i className="dot"/> YOUR TRAIL BUDDY</span><span>512 × 512 PNG</span></div><div className={`stage ${background}`}><div className="mountains" aria-hidden="true"/><span className="stage-label">{talking?'A LITTLE CHATTY':'READY TO CLIMB'}</span>{frames?<img className="avatar" src={talking?frames.talking:frames.idle} alt={talking?'Your character talking':'Your character idle'}/>:<span className="loading">Packing your gear…</span>}<span className="stage-foot">{background==='camp'?'BASECAMP / PREVIEW ONLY':'TRANSPARENT BACKGROUND'}</span></div>
+ <div className="preview-controls"><div className="segmented" aria-label="Preview expression">{[['idle','Idle'],['talking','Talking'],['auto','▶ Test talk']].map(([key,text])=><button key={key} aria-pressed={mode===key} onClick={()=>setMode(key)}>{text}</button>)}</div><button className="background-toggle" aria-label="Toggle preview background" aria-pressed={background==='checker'} onClick={()=>setBackground(background==='camp'?'checker':'camp')}>▧</button></div><p className="preview-note">Preview animation only. Your PNGs respond to your mic in Veadotube mini.</p></section>
+ <section className="customizer" aria-label="Customize your character"><div className="customizer-title"><div><p className="eyebrow">MAKE IT YOURS</p><h2>Pick your personality.</h2></div><button className="shuffle" onClick={randomize}>↝ Surprise me</button></div><div className="tabs" aria-label="Character options">{groups.map((g,i)=><button key={g.key} aria-pressed={tab===i} onClick={()=>setTab(i)}><span>0{i+1}</span>{g.title}</button>)}</div><div className="option-heading"><h3>{group.title}</h3><span>{group.options.length} choices</span></div><p className="hint">{group.hint}</p><div className={`options ${group.key}`}>
+ {group.key==='face'&&<button className="option no-detail" aria-pressed={avatar.face===null} onClick={()=>change({...avatar,face:null})}><span>∅</span>None</button>}
+ {group.options.map((src,i)=><button className="option" key={src} aria-label={`${group.title} option ${i+1}`} aria-pressed={avatar[group.key]===src} onClick={()=>change({...avatar,[group.key]:src})}><div className="option-art"><img src={src} alt=""/></div><span className="option-number">{String(i+1).padStart(2,'0')}</span>{avatar[group.key]===src&&<span className="check" aria-hidden="true">✓</span>}</button>)}</div><div className="edit-tools"><button onClick={undo} disabled={!history.length}>↶ Undo</button><button onClick={()=>change({...initial})}>Reset character</button><span>Original PEAK artwork</span></div></section></div>
+ <section className="download-bar"><div><h2>Your stream. Your little weirdo.</h2><p>Two matching transparent PNGs: idle + talking. Ready for Veadotube mini.</p></div><button className="download" onClick={download} disabled={busy||!frames||!!error}>{busy?'Preparing PNGs…':'↓ Download both PNGs'}<small>ZIP PACK · 512 × 512</small></button></section><div className="status" role="status">{status}</div>{error&&<p className="error" role="alert">{error} <button onClick={()=>change({...avatar})}>Retry</button></p>}
+ <details className="help"><summary>First PNGtuber? You’re three steps away.</summary><ol><li><strong>Download & extract.</strong> Your ZIP includes both PNGs and a short guide.</li><li><strong>Open Veadotube mini.</strong> Add idle as the closed-mouth image and talking as the open-mouth image.</li><li><strong>Pick your microphone.</strong> Adjust sensitivity, then capture Veadotube in OBS.</li></ol></details><footer><span>HAPPY TRAILS. LOUD STREAMS.</span><a href="https://ko-fi.com/helloryanholmes">More stream toys ↗</a></footer>
+ </main>;
 }
